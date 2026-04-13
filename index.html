@@ -1,0 +1,292 @@
+```html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>F+H Premium Glass Player</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@900&family=Poppins:wght@900&display=swap');
+
+        body {
+            margin: 0; padding: 0; height: 100vh;
+            background: #000; overflow: hidden;
+            display: flex; align-items: center; justify-content: center;
+            font-family: 'Cairo', sans-serif;
+            touch-action: manipulation;
+        }
+
+        /* خلفية زجاجية متحركة راقية */
+        .bg-animate {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1;
+            background: radial-gradient(circle at center, #111 0%, #000 100%);
+        }
+
+        .glass-orb {
+            position: absolute; border-radius: 50%;
+            background: rgba(255, 255, 255, 0.03);
+            filter: blur(60px);
+            animation: moveOrbs 20s infinite alternate ease-in-out;
+        }
+
+        @keyframes moveOrbs {
+            from { transform: translate(-20%, -20%); }
+            to { transform: translate(20%, 20%); }
+        }
+
+        /* اللوحة الزجاجية الرئيسية الشفافة حيل */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.015);
+            backdrop-filter: blur(50px) saturate(180%);
+            -webkit-backdrop-filter: blur(50px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 60px;
+            width: 92%; max-width: 380px;
+            padding: 40px 25px;
+            box-shadow: 0 40px 100px rgba(0,0,0,0.8);
+            text-align: center;
+            z-index: 10;
+        }
+
+        /* أيقونة التطبيق الزجاجية (F+H) */
+        .f-icon-container {
+            width: 160px; height: 160px;
+            margin: 0 auto 25px;
+            border-radius: 45px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+            overflow: hidden;
+        }
+
+        /* الحرفين F+H كبار وسمينين */
+        .big-letters {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 900;
+            font-size: 4.5rem; /* حجم كبير جداً */
+            color: #ffffff;
+            line-height: 1;
+            letter-spacing: -2px;
+            text-shadow: 0 0 30px rgba(255,255,255,0.4);
+        }
+
+        /* محلل الصوت الأبيض ترقص مع النغمات */
+        #viz-bars {
+            height: 45px; display: flex; align-items: flex-end; justify-content: center;
+            gap: 4px; margin-bottom: 25px;
+        }
+
+        .bar {
+            width: 4px; background: #fff;
+            border-radius: 4px; transition: height 0.05s ease;
+            min-height: 4px;
+        }
+
+        /* الأرقام البيضاء السمينة والفخمة */
+        .white-heavy-numbers {
+            font-weight: 900;
+            font-size: 1.7rem; /* كبرتها لك حيل */
+            color: #ffffff;
+            text-shadow: 0 0 20px rgba(255,255,255,0.3);
+        }
+
+        /* شريط التقدم الزجاجي */
+        input[type=range] {
+            -webkit-appearance: none; width: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            height: 10px; border-radius: 10px;
+            outline: none;
+        }
+
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 24px; width: 24px;
+            background: #fff; border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(255,255,255,0.4);
+        }
+
+        /* أزرار زجاجية سريعة الاستجابة */
+        .glass-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 18px; border-radius: 50%;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+        .glass-btn:active { transform: scale(0.9); }
+
+        .p-main {
+            background: #ffffff; color: #000;
+            width: 90px; height: 90px;
+            border-radius: 35px;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 15px 45px rgba(255,255,255,0.1);
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); filter: brightness(1); }
+            50% { transform: scale(1.03); filter: brightness(1.2); }
+        }
+        .is-playing { animation: pulse 1s infinite ease-in-out; }
+    </style>
+</head>
+<body>
+
+    <div class="bg-animate">
+        <div class="glass-orb" style="width: 350px; height: 350px; top: 5%; left: 5%;"></div>
+        <div class="glass-orb" style="width: 280px; height: 280px; bottom: 10%; right: 10%;"></div>
+    </div>
+
+    <div class="glass-card">
+        <h2 id="song-name" class="text-[10px] font-black opacity-20 mb-8 tracking-[0.4em] uppercase">Private Edition • F+H</h2>
+
+        <!-- أيقونة F+H الكبيرة -->
+        <div id="f-icon" class="f-icon-container">
+            <span class="big-letters">F+H</span>
+        </div>
+
+        <!-- رقص الصوت الأبيض -->
+        <div id="viz-bars"></div>
+
+        <div class="px-2 mb-8">
+            <input type="range" id="seek-slider" value="0" step="0.1" class="mb-5">
+            <div class="flex justify-between white-heavy-numbers">
+                <span id="cur-time">0:00</span>
+                <span id="tot-time">0:00</span>
+            </div>
+        </div>
+
+        <!-- أزرار التحكم -->
+        <div class="flex justify-around items-center mb-10">
+            <button onclick="document.getElementById('audio-upload').click()" class="glass-btn">
+                <svg width="24" height="24" fill="none" stroke="white" stroke-width="3" viewBox="0 0 24 24"><path d="M12 4v16m8-8H4"></path></svg>
+            </button>
+
+            <button id="main-trigger" onclick="togglePlay()" class="p-main">
+                <svg id="play-svg" width="40" height="40" fill="currentColor" viewBox="0 0 24 24"><path id="icon-d" d="M8 5v14l11-7z"/></svg>
+            </button>
+
+            <button onclick="resetSpd()" class="glass-btn">
+                <svg width="24" height="24" fill="none" stroke="white" stroke-width="3" viewBox="0 0 24 24"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+            </button>
+        </div>
+
+        <!-- تحكم السرعة الزجاجي -->
+        <div class="bg-white/5 rounded-[40px] p-6 border border-white/10">
+            <div class="flex justify-between items-center mb-4">
+                <span class="text-[11px] font-black text-white/20 tracking-widest uppercase">Speed / Pitch</span>
+                <span id="spd-label" class="white-heavy-numbers" style="font-size: 1.2rem;">1.00x</span>
+            </div>
+            <input type="range" id="spd-slider" min="0.5" max="2.0" step="0.01" value="1">
+        </div>
+    </div>
+
+    <input type="file" id="audio-upload" accept="audio/*" class="hidden">
+    <audio id="main-audio" crossorigin="anonymous" class="hidden"></audio>
+
+    <script>
+        const audio = document.getElementById('main-audio'),
+              upload = document.getElementById('audio-upload'),
+              fIcon = document.getElementById('f-icon'),
+              iconD = document.getElementById('icon-d'),
+              seekBar = document.getElementById('seek-slider'),
+              spdSlider = document.getElementById('spd-slider'),
+              spdLabel = document.getElementById('spd-label'),
+              viz = document.getElementById('viz-bars');
+
+        // بناء محلل الصوت
+        for(let i=0; i<16; i++) {
+            let b = document.createElement('div');
+            b.className = 'bar';
+            viz.appendChild(b);
+        }
+        const bars = document.querySelectorAll('.bar');
+
+        let ctx, ana, src, data;
+
+        function startViz() {
+            if (ctx) return;
+            ctx = new (window.AudioContext || window.webkitAudioContext)();
+            ana = ctx.createAnalyser();
+            src = ctx.createMediaElementSource(audio);
+            src.connect(ana);
+            ana.connect(ctx.destination);
+            ana.fftSize = 64;
+            data = new Uint8Array(ana.frequencyBinCount);
+            animateViz();
+        }
+
+        function animateViz() {
+            requestAnimationFrame(animateViz);
+            if(audio.paused) return;
+            ana.getByteFrequencyData(data);
+            bars.forEach((bar, i) => {
+                let h = (data[i] / 255) * 45;
+                bar.style.height = Math.max(4, h) + 'px';
+                bar.style.opacity = 0.5 + (h/45);
+            });
+        }
+
+        upload.onchange = e => {
+            const f = e.target.files[0];
+            if(!f) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                audio.src = ev.target.result;
+                audio.preservesPitch = true;
+                startViz();
+                audio.play().then(updateBtnUI);
+                document.getElementById('song-name').innerText = f.name;
+            };
+            reader.readAsDataURL(f);
+        };
+
+        function togglePlay() {
+            if(!audio.src) return upload.click();
+            if (ctx && ctx.state === 'suspended') ctx.resume();
+            audio.paused ? audio.play().then(updateBtnUI) : (audio.pause(), updateBtnUI());
+        }
+
+        function updateBtnUI() {
+            if(audio.paused) {
+                iconD.setAttribute('d', 'M8 5v14l11-7z');
+                fIcon.classList.remove('is-playing');
+            } else {
+                iconD.setAttribute('d', 'M6 19h4V5H6v14zm8-14v14h4V5h-4z');
+                fIcon.classList.add('is-playing');
+            }
+        }
+
+        audio.ontimeupdate = () => {
+            seekBar.value = (audio.currentTime / audio.duration) * 100 || 0;
+            document.getElementById('cur-time').innerText = fmt(audio.currentTime);
+            document.getElementById('tot-time').innerText = fmt(audio.duration || 0);
+        };
+
+        seekBar.oninput = () => audio.currentTime = (seekBar.value / 100) * audio.duration;
+        spdSlider.oninput = () => {
+            const val = parseFloat(spdSlider.value);
+            audio.playbackRate = val;
+            spdLabel.innerText = val.toFixed(2) + 'x';
+        };
+
+        function resetSpd() { 
+            audio.currentTime = 0;
+            spdSlider.value = 1; 
+            audio.playbackRate = 1; 
+            spdLabel.innerText = "1.00x"; 
+            if(audio.paused) togglePlay();
+        }
+        function fmt(s) { let m=Math.floor(s/60), sec=Math.floor(s%60); return `${m}:${sec<10?'0':''}${sec}`; }
+        audio.onended = () => updateBtnUI();
+    </script>
+</body>
+</html>
+
+```
